@@ -126,6 +126,26 @@ describe("PulseWorks APIs", () => {
     }
   });
 
+  test("allows only this project's Vercel preview origins", async () => {
+    const previewOrigin =
+      "https://pulseworks-frontend-pcb5-a6z9s4kcy-krishkarthiks2025aids-1873.vercel.app";
+    const allowedResponse = await request(app)
+      .options("/api/auth/register")
+      .set("Origin", previewOrigin)
+      .set("Access-Control-Request-Method", "POST")
+      .set("Access-Control-Request-Headers", "content-type");
+    expect(allowedResponse.status).toBe(204);
+    expect(allowedResponse.headers["access-control-allow-origin"]).toBe(previewOrigin);
+    expect(allowedResponse.headers["access-control-allow-credentials"]).toBe("true");
+
+    const deniedResponse = await request(app)
+      .options("/api/auth/register")
+      .set("Origin", "https://untrusted-preview-abc123-other-team.vercel.app")
+      .set("Access-Control-Request-Method", "POST")
+      .set("Access-Control-Request-Headers", "content-type");
+    expect(deniedResponse.status).toBe(403);
+  });
+
   test("logs in with valid credentials and rejects an incorrect password", async () => {
     await register();
 

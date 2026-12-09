@@ -28,15 +28,20 @@ const port = Number(process.env.PORT) || 5000;
 const allowedOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
   .split(",")
   .map((origin) => origin.trim());
+const vercelPreviewOrigin =
+  /^https:\/\/pulseworks-frontend-pcb5-[a-z0-9]+-krishkarthiks2025aids-1873\.vercel\.app$/i;
+function isAllowedOrigin(origin) {
+  return !origin || allowedOrigins.includes(origin) || vercelPreviewOrigin.test(origin);
+}
 const io = new Server(httpServer, {
-  cors: { origin: allowedOrigins, credentials: true },
+  cors: { origin: isAllowedOrigin, credentials: true },
 });
 
 app.set("io", io);
 app.use(helmet());
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    if (isAllowedOrigin(origin)) return callback(null, true);
     return callback(new Error("This frontend origin is not allowed."));
   },
   credentials: true,
