@@ -105,6 +105,27 @@ describe("PulseWorks APIs", () => {
     expect(invalidResponse.status).toBe(400);
   });
 
+  test("sets and clears cross-site session cookies in production", async () => {
+    const previousNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = "production";
+    try {
+      const registration = await register();
+      const cookie = registration.headers["set-cookie"][0];
+      expect(cookie).toContain("Secure");
+      expect(cookie).toContain("SameSite=None");
+
+      const logout = await request(app)
+        .post("/api/auth/logout")
+        .set("Cookie", cookie);
+      expect(logout.status).toBe(200);
+      expect(logout.headers["set-cookie"][0]).toContain("Secure");
+      expect(logout.headers["set-cookie"][0]).toContain("SameSite=None");
+    } finally {
+      if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = previousNodeEnv;
+    }
+  });
+
   test("logs in with valid credentials and rejects an incorrect password", async () => {
     await register();
 

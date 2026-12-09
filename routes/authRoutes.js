@@ -32,7 +32,7 @@ function setSessionCookie(res, user) {
   res.cookie("pulseworks_token", token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: "/",
   });
@@ -111,7 +111,7 @@ router.post("/logout", requireAuth, async (req, res, next) => {
     res.clearCookie("pulseworks_token", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       path: "/",
     });
     return res.json({ message: "You have been logged out." });
